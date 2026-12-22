@@ -48,7 +48,8 @@ Only general content belongs here. Content that belongs to one place only (for e
 | | `/git:sync` | After the merge, goes back to the updated main and deletes the merged branch |
 | | `/git:split` | Splits a large branch into chained branches, one for each subject |
 | | `/git:undo` | Undoes a commit, amend, rebase or reset through the reflog, with a backup |
-| [`craft`](https://github.com/kamoca-labs/craft#readme) | `/craft:craft` | The central workflow. The session is the master: it plans, gives the work to agents in parallel or to one session per front, and checks. `multiagents` or `master` as the first word forces the way |
+| [`craft`](https://github.com/kamoca-labs/craft#readme) | `/craft:multiagents` | Orders a task in items that can run in parallel, and starts many agents at the same time in this session |
+| | `/craft:master` | Makes this session the master of one activity, with one session per front |
 | | `/craft:plan` | Turns a scope into an activity without gaps, with one review at the end |
 | | `/craft:front` | Runs one front, from the brief to the delivery, with an independent verifier |
 | | `/craft:retro` | Learns from the past sessions of the project and proposes improvements |
