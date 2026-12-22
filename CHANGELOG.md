@@ -2,7 +2,18 @@
 
 This repository is an unversioned catalog. Entries use dates and commit evidence rather than invented plugin version numbers. Individual plugin releases belong to their own repositories.
 
-## Unreleased — Plugin layout migration
+## 2026-12-22 — All the plugins at 3.0.0
+
+### New features
+
+- Register the plugin `code`: setup, ATDD, principles, tests, audit and the hooks of code, which were in `craft` up to 1.3.1. Install both to keep them.
+
+### Improvements
+
+- Describe `craft` as the central workflow, with a master session, fronts and an independent verifier.
+- Describe the folders by domain of the hook rules and their tests.
+
+## 2026-11-11 — Plugin layout migration
 
 ### Improvements
 
