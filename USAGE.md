@@ -36,17 +36,17 @@ claude --plugin-dir ~/Developer/kamoca-labs/git
 All tests use `node:test`, with no dependencies:
 
 ```bash
-node --test 'hooks/tests/*.test.ts'                       # all
-node --test hooks/tests/commit-body.test.ts              # one rule
-node --test hooks/tests/cases.test.ts                    # use cases
+node --test 'hooks/tests/**/*.test.ts'                    # all
+node --test hooks/tests/commit/commit-body.test.ts        # one rule
+node --test hooks/tests/cases.test.ts                     # use cases
 ```
 
 The [README](README.md#how-the-rules-are-enforced) describes the three levels (rule, use case, structure). The structure test fails if a rule has no hook in `hooks.json` or no `<rule>.test.ts`.
 
 ## Create a new rule
 
-1. **Write the test first** in `hooks/tests/<rule>.test.ts`. Use the `helpers.ts` of the folder. Confirm that the test fails.
-2. **Write the rule** in `hooks/rules/<rule>.ts`. It reads the payload with `readInput()`, denies with `deny('<rule>', 'reason')`, and ends with no action when it does not apply.
+1. **Write the test first** in `hooks/tests/<domain>/<rule>.test.ts`. Use the `helpers.ts` of `hooks/tests/`. Confirm that the test fails.
+2. **Write the rule** in `hooks/rules/<domain>/<rule>.ts`, in the same domain. It reads the payload with `readInput()`, denies with `deny('<rule>', 'reason')`, and ends with no action when it does not apply.
 3. **Add the hook** to `hooks/hooks.json`: one entry of its own, with `if:` (Bash) or `matcher` (MCP) and a `statusMessage` `<plugin>:<rule>: ...`.
 4. **Add the use cases** to `hooks/tests/cases.json`: at least one scenario that the rule denies and one that it allows. Adjust the `deny` of the existing cases that the new rule affects.
 5. **Update the documentation**: one line in the rules table of the plugin README, and the denial case in the USAGE file.
@@ -55,7 +55,7 @@ The [README](README.md#how-the-rules-are-enforced) describes the three levels (r
 Skeleton of a rule:
 
 ```ts
-import { commitMessage, deny, readInput } from '../lib.ts'
+import { commitMessage, deny, readInput } from '../../lib.ts'
 
 const message = commitMessage(readInput())
 
@@ -100,7 +100,7 @@ Only the first `/command` of the line runs. The other commands become arguments,
 ## Daily workflow
 
 ```
-/craft:atdd reject attachment above 10 MB      specification, red test, green and refactor
+/code:code reject attachment above 10 MB       specification, red test, green and refactor
 /git:commit                                    creates the branch, commits and pushes
 ... review and merge ...
 /git:sync                                      goes back to the updated main and deletes the branch
@@ -121,4 +121,5 @@ Only the first `/command` of the line runs. The other commands become arguments,
 
 - [git/USAGE.md](https://github.com/kamoca-labs/git/blob/main/USAGE.md)
 - [craft/USAGE.md](https://github.com/kamoca-labs/craft/blob/main/USAGE.md)
+- [code/USAGE.md](https://github.com/kamoca-labs/code/blob/main/USAGE.md)
 - [docker/USAGE.md](https://github.com/kamoca-labs/docker/blob/main/USAGE.md)

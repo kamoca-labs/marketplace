@@ -1,6 +1,6 @@
 {
   "name": "kamoca",
-  "description": "Claude Code plugins from kamoca, grouped by domain (git, craft, design, docker).",
+  "description": "Claude Code plugins from kamoca, grouped by domain (craft, code, design, docker, git).",
   "owner": {
     "name": "Kauan Morinel Calheiro"
   },
@@ -19,7 +19,15 @@
         "source": "github",
         "repo": "kamoca-labs/craft"
       },
-      "description": "Requests as linear lists of verified items, ATDD, repository audits and refactor guided by SOLID, KISS, YAGNI, DRY and Clean Code, with entry skills that load focused reference files."
+      "description": "The central workflow. A master session cuts the work in fronts, each front runs specialized agents in parallel, and an independent verifier decides what is ready. Also plans, retrospectives, project memory and hooks from corrections."
+    },
+    {
+      "name": "code",
+      "source": {
+        "source": "github",
+        "repo": "kamoca-labs/code"
+      },
+      "description": "How code is written. A mandatory quality setup, ATDD, SOLID, KISS, YAGNI, DRY and Clean Code, agents that test, code and audit the back end and the front end, and checks that never repeat an expensive run."
     },
     {
       "name": "design",

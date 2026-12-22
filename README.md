@@ -16,12 +16,12 @@
 claude plugin marketplace add kamoca-labs/marketplace
 claude plugin install git@kamoca
 claude plugin install craft@kamoca
+claude plugin install code@kamoca
 claude plugin install design@kamoca
 claude plugin install docker@kamoca
 ```
 
-Node 22.18 or later is required. The hooks are `.ts` files that Node runs directly. The commands appear in the next session. The repos are private: Claude Code uses your GitHub credentials (`gh auth login`).
-
+Node 22.18 or later is required. The hooks are `.ts` files that Node runs directly. The commands appear in the next session.
 ## Context
 
 This is a personal marketplace of [Claude Code](https://code.claude.com) plugins, grouped by domain. Each plugin combines skills (the `/domain:action` commands) and hooks. The hooks **enforce** the rules of that domain, so the model does not need to remember them.
@@ -29,7 +29,7 @@ This is a personal marketplace of [Claude Code](https://code.claude.com) plugins
 The commit skills started as loose files in `~/.claude`, with no versions. This repo lists the plugins in the `kamoca` marketplace, with one repo for each plugin in the [kamoca-labs](https://github.com/kamoca-labs) organization. This gives you the following:
 
 - Everything is versioned and reviewed in a PR/MR, like any other code.
-- Each domain (git, craft, design, docker) evolves and installs on its own.
+- Each domain (craft, code, design, docker, git) evolves and installs on its own.
 - The history rules (semantic commit, body that explains why, nothing directly on main) and the good practices (ATDD, refactor) apply in **all** projects, at work and personal.
 
 Only general content belongs here. Content that belongs to one place only (for example, a work GitLab integration) stays in its own marketplace. You combine it with these plugins through the command arguments.
@@ -48,15 +48,20 @@ Only general content belongs here. Content that belongs to one place only (for e
 | | `/git:sync` | After the merge, goes back to the updated main and deletes the merged branch |
 | | `/git:split` | Splits a large branch into chained branches, one for each subject |
 | | `/git:undo` | Undoes a commit, amend, rebase or reset through the reflog, with a backup |
-| [`craft`](https://github.com/kamoca-labs/craft#readme) | `/craft:craft` | Turns a request to implement, fix, refactor, migrate or write into a linear list of verified items in `.claude/local/activities/`, one item at a time. Also the root rule (less code is better than more code) and triage of SOLID, KISS, YAGNI, DRY and Clean Code. Green tests trigger the reminder for changes of 20 code lines or more |
-| | `/craft:audit` | Audits the repository and reports concrete findings |
-| | `/craft:setup` | Prepares a new project: tests, a linter with size and complexity limits, and the `test` and `lint` scripts |
-| | `/craft:atdd` | Runs the 7-step ATDD workflow, from the Given/When/Then specification to the final green. It opens an activity with one item per scenario, and a Stop hook holds the end of the turn until each item has evidence |
-| | `/craft:memory` | Long-term project memory in `.claude/memory/`, inside the repo. The hook loads the catalog in every session and denies memory outside the project |
-| | (automatic) | Hooks inject session rules for writing, memory, research and code changes, and hold the end of the turn while an activity has an item without evidence |
+| [`craft`](https://github.com/kamoca-labs/craft#readme) | `/craft:craft` | The central workflow. Chooses the size of the work: do it now, one activity with verified items, or a master session with one session per front and agents in parallel |
+| | `/craft:plan` | Turns a scope into an activity without gaps, with one review at the end |
+| | `/craft:front` | Runs one front, from the brief to the delivery, with an independent verifier |
+| | `/craft:retro` | Learns from the past sessions of the project and proposes improvements |
+| | `/craft:memory`, `/craft:hook` | Project memory in `.claude/memory/`. A correction that becomes a project hook |
+| | `/craft:doc` | Writes `ARCHITECTURE.md` in the arc42 structure |
+| | (automatic) | Hooks hold the roles of the sessions and the end of the turn while an item has no evidence, and deny memory outside the project |
+| [`code`](https://github.com/kamoca-labs/code#readme) | `/code:setup` | Prepares the project: lint with limits, types, tests, coverage and the checks. Mandatory, unless the user refuses it |
+| | `/code:code` | Writes, fixes or refactors code, with ATDD, filtered runs and the screening of SOLID, KISS, YAGNI, DRY and Clean Code |
+| | `/code:audit` | Audits the repository and reports concrete findings |
+| | (agents) | Testers, coders and auditors for the back end and the front end, E2E, and a runner that never repeats an expensive run |
 | [`design`](https://github.com/kamoca-labs/design#readme) | `/design:setup` | Records DESIGN.md, semantic color pairs, typography, shared breakpoints and existing patterns |
 | | `/design:design` | Creates a responsive mockup with applicable screen states; product implementation starts after explicit approval |
-| | `/design:style` | Visual-only iteration, migrated from craft:style in craft 0.16.0; behavior still follows craft:atdd |
+| | `/design:style` | Visual-only iteration; behavior still follows `/code:code` |
 | | `/design:mockup`, `/design:states` | Reviewable artifacts or Figma/FigCraft drafts, alternate screen/control states and responsive variants |
 | | `/design:system`, `/design:review` | Consolidates patterns and checks the rendered interface; functional tests do not assert decorative UI |
 | | `/design:connect` | Optional Figma/FigCraft MCP integration |
@@ -76,9 +81,9 @@ The commands combine in the arguments, also with the commands of other marketpla
 | Layer | Role |
 |---|---|
 | **Skill** (`skills/*/SKILL.md`) | Tells Claude **how** to work: steps, format, templates |
-| **Hook** (`hooks/rules/<rule>.ts`) | **Denies** the call that violates the rule, before it runs |
+| **Hook** (`hooks/rules/<domain>/<rule>.ts`) | **Denies** the call that violates the rule, before it runs |
 
-Each rule is one file, with its own hook in `hooks.json` and its own test in `hooks/tests/<rule>.test.ts`. When a call violates several rules, all of them appear at once. Each one has its own prefix (`[git:semantic-title]`, `[git:commit-body]`).
+Each rule is one file, with its own hook in `hooks.json` and its own test in `hooks/tests/<domain>/<rule>.test.ts`. The domain only organizes the files: the name of the rule is unique in the plugin. When a call violates several rules, all of them appear at once. Each one has its own prefix (`[git:semantic-title]`, `[git:commit-body]`).
 
 The hook uses the `if:` field of Claude Code (`Bash(git commit *)`, `Bash(git push *)`) to run only when needed. This filter is best-effort, so each rule checks again that the command is really a commit or a push.
 
@@ -88,7 +93,7 @@ Every hook has tests on three levels:
 
 | Level | File | What it guarantees |
 |---|---|---|
-| Rule | `tests/<rule>.test.ts` | The isolated rule denies and allows what it must |
+| Rule | `tests/<domain>/<rule>.test.ts` | The isolated rule denies and allows what it must |
 | Use case | `tests/cases.json` | The real scenario (command, branch, prompt) goes through **all** hooks, and only the expected rules deny |
 | Structure | `tests/structure.test.ts` | No rule is left without a dedicated hook or a test |
 
@@ -104,9 +109,9 @@ skills/<command>/SKILL.md        one for each command, plus the private sub-skil
 hooks/
 ├── hooks.json                   one hook for each rule
 ├── lib.ts                       payload reading, message, prompt
-├── rules/<rule>.ts              one rule for each file
+├── rules/<domain>/<rule>.ts     one rule for each file
 └── tests/
-    ├── <rule>.test.ts           one test for each rule
+    ├── <domain>/<rule>.test.ts  one test for each rule
     ├── cases.json               end-to-end use cases
     ├── cases.test.ts            runs cases.json against hooks.json
     ├── capture.test.ts          a real denial becomes a case
@@ -120,8 +125,10 @@ hooks/
 | [USAGE.md](USAGE.md) | Update, test, create a new rule, turn a real case into a test, combine commands, troubleshooting |
 | [git/README.md](https://github.com/kamoca-labs/git#readme) | Catalog and rules of the `git` plugin |
 | [git/USAGE.md](https://github.com/kamoca-labs/git/blob/main/USAGE.md) | Use cases of `git`, with examples of accepted and denied messages |
-| [craft/README.md](https://github.com/kamoca-labs/craft#readme) | Commands, skills for each principle, refactor hook and the supported test runners |
-| [craft/USAGE.md](https://github.com/kamoca-labs/craft/blob/main/USAGE.md) | ATDD in a feature and in a bug, automatic and on-demand refactor |
+| [craft/README.md](https://github.com/kamoca-labs/craft#readme) | The three levels of the workflow, commands, agents and hooks |
+| [craft/USAGE.md](https://github.com/kamoca-labs/craft/blob/main/USAGE.md) | Use cases of the workflow |
+| [code/README.md](https://github.com/kamoca-labs/code#readme) | Setup, skills, agents, hooks and the check runner |
+| [code/USAGE.md](https://github.com/kamoca-labs/code/blob/main/USAGE.md) | A project without a setup, coverage that does not repeat, specialized agents |
 | [docker/README.md](https://github.com/kamoca-labs/docker#readme) | Commands and rules of the `docker` plugin |
 | [design/README.md](https://github.com/kamoca-labs/design#readme) | Design setup, mockup approval, complete states, responsive verification and upstream updates |
 | [docker/USAGE.md](https://github.com/kamoca-labs/docker/blob/main/USAGE.md) | Create, start dev and prod, tune with measurements, hook denials |
